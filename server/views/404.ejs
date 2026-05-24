@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<%- include('partials/head', { title: '页面未找到 — ' + settings.site_name }) %>
+</head>
+<body>
+<%- include('partials/header', { active: '' }) %>
+<section style="padding:120px 0;text-align:center">
+  <div class="container">
+    <div style="font-family:'STZhongsong',serif;font-size:120px;color:var(--gold);letter-spacing:6px;line-height:1">404</div>
+    <h2 style="margin:24px 0 12px;letter-spacing:6px;color:#1a1612">页 面 走 丢 了</h2>
+    <p style="color:var(--muted);margin-bottom:30px">您访问的页面不存在或已被删除</p>
+    <a class="btn primary" href="/index.html">返回首页</a>
+  </div>
+</section>
+<%- include('partials/footer', { ctaTitle: '需 要 帮 助 ?', ctaSub: '随时联系我们的招生顾问' }) %>
+</body>
+</html>

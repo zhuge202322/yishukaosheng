@@ -1,0 +1,150 @@
+<%- include('_head', { title: '联系方式', page: 'settings', user }) %>
+
+<div class="ad-card">
+  <div class="ad-card-h"><h3>站点联系方式</h3><p style="color:#999;font-size:13px;letter-spacing:1px;margin:0">所有页面（首页、底部、联系我们等）都会同步使用以下数据。</p></div>
+  <form id="f" class="ad-form">
+    <div class="row">
+      <label><span>站点名称</span><input name="site_name"></label>
+      <label><span>校区名称</span><input name="campus_name"></label>
+    </div>
+    <div class="row">
+      <label><span>招生热线 <em>*</em></span><input name="phone" required></label>
+      <label><span>微信号</span><input name="wechat_id"></label>
+    </div>
+    <div class="row">
+      <label class="full"><span>校区地址</span><input name="address_line1"></label>
+    </div>
+    <div class="row">
+      <label class="full"><span>地址补充说明（如：邻近某地标）</span><input name="address_tip"></label>
+    </div>
+    <div class="row">
+      <label><span>工作时间</span><input name="hours"></label>
+    </div>
+    <div class="row">
+      <label><span>公交</span><input name="transport_bus"></label>
+      <label><span>地铁</span><input name="transport_metro"></label>
+      <label><span>自驾</span><input name="transport_car"></label>
+    </div>
+    <div class="row">
+      <label class="full"><span>微信二维码图片</span>
+        <div class="cover-uploader">
+          <div class="cover-preview qr" id="qrPrev"><span>点击上传二维码</span></div>
+          <input type="hidden" name="wechat_qr" id="qrInput">
+          <input type="file" id="qrFile" accept="image/*" hidden>
+          <div class="cover-actions">
+            <button type="button" class="btn-line" onclick="document.getElementById('qrFile').click()">选择图片</button>
+            <button type="button" class="btn-line" onclick="clearQr()">清除</button>
+          </div>
+        </div>
+      </label>
+    </div>
+    <div class="ad-card-h" style="margin-top:8px;border-bottom:1px solid #ebe6dc;padding-bottom:10px"><h3 style="font-size:15px">首页 Hero 区域 · 视频 / 封面图</h3><p style="color:#999;font-size:13px;margin:0">上传视频后将自动播放（无声 · 循环）；未上传时显示下方封面图。</p></div>
+    <div class="row">
+      <label class="full">
+        <span>Hero 视频（mp4 / webm，建议 ≤ 50MB · 1080p · 已压缩）</span>
+        <div class="cover-uploader">
+          <div class="cover-preview" id="videoPrev" style="width:320px;height:180px"><span>点击上传视频</span></div>
+          <input type="hidden" name="hero_video" id="videoInput">
+          <input type="file" id="videoFile" accept="video/*" hidden>
+          <div class="cover-actions">
+            <button type="button" class="btn-line" onclick="document.getElementById('videoFile').click()">选择视频</button>
+            <button type="button" class="btn-line" onclick="clearVideo()">清除</button>
+            <span id="videoTip" style="font-size:12px;color:#999;margin-top:6px"></span>
+          </div>
+        </div>
+      </label>
+    </div>
+    <div class="row">
+      <label class="full">
+        <span>Hero 封面图（视频未上传时显示，也作为视频海报）</span>
+        <div class="cover-uploader">
+          <div class="cover-preview" id="posterPrev" style="width:320px;height:180px"><span>点击上传封面图</span></div>
+          <input type="hidden" name="hero_poster" id="posterInput">
+          <input type="file" id="posterFile" accept="image/*" hidden>
+          <div class="cover-actions">
+            <button type="button" class="btn-line" onclick="document.getElementById('posterFile').click()">选择图片</button>
+            <button type="button" class="btn-line" onclick="clearPoster()">清除</button>
+          </div>
+        </div>
+      </label>
+    </div>
+    <div class="row" style="justify-content:flex-end">
+      <button type="submit" class="btn-primary">保 存</button>
+    </div>
+    <div class="form-msg" id="msg"></div>
+  </form>
+</div>
+
+<script>
+const FIELDS = ['site_name','campus_name','phone','wechat_id','wechat_qr','address_line1','address_tip','hours','transport_bus','transport_metro','transport_car','hero_video','hero_poster'];
+const qrPrev = document.getElementById('qrPrev');
+const qrInput = document.getElementById('qrInput');
+
+async function uploadFile(file, kind){
+  const fd = new FormData(); fd.append('file', file);
+  const url = kind === 'video' ? '/api/upload-video' : '/api/upload';
+  const r = await fetch(url, { method:'POST', body: fd });
+  if (!r.ok) { const j = await r.json().catch(()=>({})); throw new Error(j.error||'上传失败'); }
+  return (await r.json()).url;
+}
+document.getElementById('qrFile').addEventListener('change', async (e)=>{
+  const f = e.target.files[0]; if (!f) return;
+  try { const url = await uploadFile(f); setQr(url); } catch (err) { alert(err.message); }
+});
+function setQr(url){ qrInput.value = url; qrPrev.innerHTML = `<img src="${url}">`; }
+function clearQr(){ qrInput.value = ''; qrPrev.innerHTML = '<span>点击上传二维码</span>'; }
+
+const videoPrev = document.getElementById('videoPrev');
+const videoInput = document.getElementById('videoInput');
+const videoTip = document.getElementById('videoTip');
+const posterPrev = document.getElementById('posterPrev');
+const posterInput = document.getElementById('posterInput');
+
+function setVideo(url){
+  videoInput.value = url;
+  videoPrev.innerHTML = `<video src="${url}" muted playsinline style="width:100%;height:100%;object-fit:cover" controls></video>`;
+}
+function clearVideo(){ videoInput.value = ''; videoPrev.innerHTML = '<span>点击上传视频</span>'; videoTip.textContent=''; }
+function setPoster(url){ posterInput.value = url; posterPrev.innerHTML = `<img src="${url}">`; }
+function clearPoster(){ posterInput.value = ''; posterPrev.innerHTML = '<span>点击上传封面图</span>'; }
+
+document.getElementById('videoFile').addEventListener('change', async (e)=>{
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 200 * 1024 * 1024) { alert('视频不能超过 200MB'); e.target.value=''; return; }
+  videoTip.textContent = `上传中… ${(f.size/1024/1024).toFixed(1)} MB`;
+  try { const url = await uploadFile(f, 'video'); setVideo(url); videoTip.textContent = '✓ 上传完成'; }
+  catch (err) { alert(err.message); videoTip.textContent = ''; }
+  e.target.value = '';
+});
+document.getElementById('posterFile').addEventListener('change', async (e)=>{
+  const f = e.target.files[0]; if (!f) return;
+  try { const url = await uploadFile(f); setPoster(url); } catch (err) { alert(err.message); }
+  e.target.value = '';
+});
+
+async function load(){
+  const r = await fetch('/api/settings');
+  const s = await r.json();
+  for (const k of FIELDS) {
+    const el = document.querySelector(`[name="${k}"]`);
+    if (el) el.value = s[k] || '';
+  }
+  if (s.wechat_qr) setQr(s.wechat_qr);
+  if (s.hero_video) setVideo(s.hero_video);
+  if (s.hero_poster) setPoster(s.hero_poster);
+}
+load();
+
+document.getElementById('f').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const data = Object.fromEntries(FIELDS.map(k => [k, fd.get(k) ?? '']));
+  const r = await fetch('/api/settings', { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  const j = await r.json();
+  const msg = document.getElementById('msg');
+  if (r.ok) { msg.className='form-msg ok'; msg.textContent='✓ 已保存，前台已即时更新'; }
+  else { msg.className='form-msg err'; msg.textContent='× '+(j.error||'保存失败'); }
+});
+</script>
+
+<%- include('_foot') %>

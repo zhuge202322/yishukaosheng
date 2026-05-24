@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 · 新伯乐后台</title>
+<link rel="icon" type="image/png" href="/images/logo.png">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body class="login-page">
+<div class="login-box">
+  <div class="login-brand">
+    <img src="/images/logo.png" alt="">
+    <h1>新伯乐 · 后台管理</h1>
+    <div class="en">XIN BO LE · ADMIN PANEL</div>
+  </div>
+  <form id="loginForm" autocomplete="off">
+    <label><span>账号</span><input name="username" required autofocus></label>
+    <label><span>密码</span><input name="password" type="password" required></label>
+    <div class="err" id="err"></div>
+    <button type="submit">登 录</button>
+  </form>
+  <div class="login-tip">默认账号：admin / xinbole2026 · 登录后请尽快修改密码</div>
+</div>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const err = document.getElementById('err');
+  err.textContent = '';
+  const r = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.fromEntries(fd))
+  });
+  const j = await r.json();
+  if (r.ok) location.href = '/admin/dashboard';
+  else err.textContent = j.error || '登录失败';
+});
+</script>
+</body>
+</html>

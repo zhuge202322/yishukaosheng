@@ -1,0 +1,152 @@
+<%- include('_head', { title: articleId ? '编辑文章' : '发布新文章', page: 'articles', user }) %>
+
+<div class="ad-card">
+  <form id="f" class="ad-form">
+    <div class="row">
+      <label class="full"><span>标题 <em>*</em></span><input name="title" required maxlength="120" placeholder="例如：2026 届 21 张校考合格证再创新高"></label>
+    </div>
+    <div class="row">
+      <label class="full"><span>摘要</span><textarea name="summary" rows="3" maxlength="300" placeholder="简短描述，会显示在新闻列表中（建议 80–150 字）"></textarea></label>
+    </div>
+    <div class="row">
+      <label><span>发布日期</span><input name="published_at" type="date"></label>
+      <label><span>URL slug（可留空自动生成）</span><input name="slug" placeholder="自定义 URL 标识"></label>
+      <label class="check"><input type="checkbox" name="published" checked> <span>立即发布（取消勾选保存为草稿）</span></label>
+    </div>
+    <div class="row">
+      <label class="full"><span>封面图</span>
+        <div class="cover-uploader">
+          <div class="cover-preview" id="coverPrev"><span>点击上传封面</span></div>
+          <input type="hidden" name="cover" id="coverInput">
+          <input type="file" id="coverFile" accept="image/*" hidden>
+          <div class="cover-actions">
+            <button type="button" class="btn-line" onclick="document.getElementById('coverFile').click()">选择图片</button>
+            <button type="button" class="btn-line" onclick="clearCover()">清除</button>
+          </div>
+        </div>
+      </label>
+    </div>
+    <div class="row">
+      <label class="full"><span>正文内容 <em>*</em></span>
+        <div class="editor-wrap">
+          <div class="toolbar">
+            <button type="button" data-cmd="formatBlock" data-val="h2" title="标题 H2">H2</button>
+            <button type="button" data-cmd="formatBlock" data-val="h3" title="标题 H3">H3</button>
+            <button type="button" data-cmd="formatBlock" data-val="p" title="正文">P</button>
+            <span class="sep"></span>
+            <button type="button" data-cmd="bold" title="加粗"><b>B</b></button>
+            <button type="button" data-cmd="italic" title="斜体"><i>I</i></button>
+            <button type="button" data-cmd="underline" title="下划线"><u>U</u></button>
+            <span class="sep"></span>
+            <button type="button" data-cmd="insertUnorderedList" title="无序列表">• 列表</button>
+            <button type="button" data-cmd="insertOrderedList" title="有序列表">1. 列表</button>
+            <span class="sep"></span>
+            <button type="button" id="btnLink" title="插入链接">🔗 链接</button>
+            <button type="button" id="btnImg" title="插入图片">🖼 图片</button>
+            <span class="sep"></span>
+            <button type="button" data-cmd="removeFormat" title="清除格式">⌫ 清除格式</button>
+          </div>
+          <div id="editor" class="editor" contenteditable="true"></div>
+          <input type="file" id="contentImg" accept="image/*" hidden>
+        </div>
+      </label>
+    </div>
+    <div class="row" style="justify-content:flex-end;gap:12px">
+      <a class="btn-line" href="/admin/articles">取消</a>
+      <button type="submit" class="btn-primary"><%= articleId ? '保存修改' : '发布文章' %></button>
+    </div>
+    <div class="form-msg" id="msg"></div>
+  </form>
+</div>
+
+<script>
+const articleId = <%= articleId %>;
+const editor = document.getElementById('editor');
+const coverPrev = document.getElementById('coverPrev');
+const coverInput = document.getElementById('coverInput');
+
+// toolbar
+document.querySelectorAll('.toolbar button[data-cmd]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.execCommand(b.dataset.cmd, false, b.dataset.val || null);
+    editor.focus();
+  });
+});
+document.getElementById('btnLink').addEventListener('click', () => {
+  const url = prompt('请输入链接地址：', 'https://');
+  if (url) document.execCommand('createLink', false, url);
+});
+document.getElementById('btnImg').addEventListener('click', () => document.getElementById('contentImg').click());
+
+// upload helpers
+async function uploadFile(file) {
+  const fd = new FormData(); fd.append('file', file);
+  const r = await fetch('/api/upload', { method: 'POST', body: fd });
+  if (!r.ok) { const j = await r.json().catch(()=>({})); throw new Error(j.error || '上传失败'); }
+  return (await r.json()).url;
+}
+
+document.getElementById('coverFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const url = await uploadFile(f); setCover(url); } catch (err) { alert(err.message); }
+});
+document.getElementById('contentImg').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const url = await uploadFile(f);
+    document.execCommand('insertHTML', false, `<p style="text-align:center"><img src="${url}" alt="" style="max-width:100%"></p>`);
+    e.target.value = '';
+  } catch (err) { alert(err.message); }
+});
+
+function setCover(url){
+  coverInput.value = url;
+  coverPrev.innerHTML = `<img src="${url}">`;
+}
+function clearCover(){
+  coverInput.value = '';
+  coverPrev.innerHTML = '<span>点击上传封面</span>';
+}
+
+// load existing
+async function load(){
+  if (!articleId) return;
+  const r = await fetch('/api/articles/'+articleId);
+  if (r.status === 401) return location.href = '/admin/login';
+  const a = await r.json();
+  document.querySelector('[name=title]').value = a.title || '';
+  document.querySelector('[name=summary]').value = a.summary || '';
+  document.querySelector('[name=slug]').value = a.slug || '';
+  document.querySelector('[name=published]').checked = !!a.published;
+  if (a.published_at) {
+    const d = new Date(a.published_at);
+    document.querySelector('[name=published_at]').value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  if (a.cover) setCover(a.cover);
+  editor.innerHTML = a.content || '';
+}
+load();
+
+// submit
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const data = {
+    title: fd.get('title'),
+    summary: fd.get('summary'),
+    slug: fd.get('slug'),
+    cover: coverInput.value,
+    content: editor.innerHTML,
+    published: fd.get('published') ? 1 : 0,
+    published_at: fd.get('published_at') || null
+  };
+  const url = articleId ? '/api/articles/'+articleId : '/api/articles';
+  const r = await fetch(url, { method: articleId ? 'PUT' : 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  const j = await r.json();
+  const msg = document.getElementById('msg');
+  if (r.ok) { msg.className = 'form-msg ok'; msg.textContent = '✓ 已保存，正在跳转…'; setTimeout(()=>location.href='/admin/articles', 600); }
+  else { msg.className = 'form-msg err'; msg.textContent = '× ' + (j.error || '保存失败'); }
+});
+</script>
+
+<%- include('_foot') %>

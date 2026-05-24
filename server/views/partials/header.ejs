@@ -1,0 +1,16 @@
+<div class="topbar"><div class="container"><span>欢迎访问<%= settings.site_name %>官方网站</span><span>招生热线：<span class="tel" data-bind="phone"><%= settings.phone %></span></span></div></div>
+
+<header class="header">
+  <div class="container">
+    <a class="logo" href="/index.html"><span class="mark"><img src="/images/logo.png" alt="新伯乐艺术"></span><span class="name"><span class="cn">新伯乐艺术</span><span class="en">XIN BO LE · SINCE 2012</span></span></a>
+    <nav class="nav">
+      <a href="/index.html"<%= active==='home' ? ' class="active"' : '' %>>首&nbsp;页</a>
+      <a href="/yikao.html"<%= active==='yikao' ? ' class="active"' : '' %>>音乐艺考</a>
+      <a href="/environment.html"<%= active==='env' ? ' class="active"' : '' %>>教学环境</a>
+      <a href="/alumni.html"<%= active==='alumni' ? ' class="active"' : '' %>>学子风采</a>
+      <a href="/about.html"<%= active==='about' ? ' class="active"' : '' %>>关于我们</a>
+      <a href="/news.html"<%= active==='news' ? ' class="active"' : '' %>>新闻动态</a>
+    </nav>
+    <a class="cta<%= active==='contact' ? ' active' : '' %>" href="/contact.html">联系我们</a>
+  </div>
+</header>

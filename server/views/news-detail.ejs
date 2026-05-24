@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<%- include('partials/head', { title: a.title + ' — ' + settings.site_name }) %>
+<% const d = new Date(a.published_at); const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` %>
+</head>
+<body>
+<%- include('partials/header', { active }) %>
+
+<section class="page-banner sm">
+  <div class="bg" style="background-image:url('<%= a.cover || '/images/env/env5.jpg' %>')"></div>
+  <div class="inner"><div class="en">NEWS  DETAIL</div><h1 class="serif"><%= a.title %></h1></div>
+</section>
+<div class="crumb"><div class="container">您当前的位置：<a href="/index.html">首页</a><span class="sep">/</span><a href="/news.html">新闻动态</a><span class="sep">/</span>正文</div></div>
+
+<section style="padding-top:60px">
+  <div class="container">
+    <article class="article">
+      <h1><%= a.title %></h1>
+      <div class="meta">发布时间：<%= dateStr %>　|　来源：<%= settings.site_name %></div>
+      <%- a.content %>
+
+      <div style="display:flex;justify-content:space-between;margin-top:50px;padding-top:24px;border-top:1px solid var(--line);color:#a9a59c;font-size:14px">
+        <a href="/news.html">← 返回新闻列表</a>
+        <% if (related && related.length) { %><a href="/news/<%= related[0].slug %>">下一篇：<%= related[0].title %> →</a><% } %>
+      </div>
+    </article>
+
+    <% if (related && related.length) { %>
+    <div class="section-head" style="margin-top:80px"><div class="en">RELATED</div><h2>相 关 阅 读</h2></div>
+    <div class="news-grid">
+      <% related.forEach(r => { const rd = new Date(r.published_at); %>
+      <a class="news-card" href="/news/<%= r.slug %>">
+        <div class="img"><img src="<%= r.cover || '/images/env/env5.jpg' %>" alt=""></div>
+        <div class="body">
+          <div class="date"><%= rd.getFullYear() %> / <%= String(rd.getMonth()+1).padStart(2,'0') %> / <%= String(rd.getDate()).padStart(2,'0') %></div>
+          <h4><%= r.title %></h4>
+          <span class="more">阅读全文 →</span>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer', { ctaTitle: '了 解 更 多 · 来 一 次 校 区 走 访', ctaSub: '提前预约 · 享专属老师陪同导览' }) %>
+</body>
+</html>

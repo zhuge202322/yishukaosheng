@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<%- include('partials/head', { title: '联系我们 — ' + settings.site_name }) %>
+</head>
+<body>
+<%- include('partials/header', { active }) %>
+
+<section class="page-banner">
+  <div class="bg" style="background-image:url('/images/env/env5.jpg')"></div>
+  <div class="inner">
+    <div class="en">CONTACT  US</div>
+    <h1 class="serif">联 系 我 们</h1>
+  </div>
+</section>
+<div class="crumb"><div class="container">您当前的位置：<a href="/index.html">首页</a><span class="sep">/</span>联系我们</div></div>
+
+<section id="consult">
+  <div class="container">
+    <div class="section-head">
+      <div class="en">GET IN TOUCH</div>
+      <h2>预 约 · 咨 询 · 报 名</h2>
+      <div class="deco"><span>WE  ARE  HERE  FOR  YOU</span></div>
+    </div>
+
+    <div class="contact-hero">
+      <div class="ch-card ch-tel">
+        <div class="ch-ico serif">电</div>
+        <div class="ch-label">招 生 热 线</div>
+        <a class="ch-big" href="tel:<%= settings.phone %>"><%= settings.phone %></a>
+        <p><%= settings.hours %></p>
+        <a class="btn primary" href="tel:<%= settings.phone %>">立即电话咨询</a>
+      </div>
+
+      <div class="ch-card ch-wx">
+        <div class="ch-ico serif">微</div>
+        <div class="ch-label">添 加 微 信</div>
+        <div class="qr-wrap">
+          <img class="qr-img" src="<%= settings.wechat_qr %>" alt="微信二维码">
+        </div>
+        <p class="qr-id">微信号：<b><%= settings.wechat_id %></b></p>
+        <p>扫码添加 · 即时咨询升学方案</p>
+      </div>
+
+      <div class="ch-card ch-addr">
+        <div class="ch-ico serif">址</div>
+        <div class="ch-label">校 区 地 址</div>
+        <h3 class="ch-place"><%= settings.campus_name %></h3>
+        <p class="addr-line"><%= settings.address_line1 %></p>
+        <p class="addr-tip"><%= settings.address_tip %></p>
+        <div class="addr-meta">
+          <div><b>公 交</b><span><%= settings.transport_bus %></span></div>
+          <div><b>地 铁</b><span><%= settings.transport_metro %></span></div>
+          <div><b>自 驾</b><span><%= settings.transport_car %></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--bg-soft);padding-top:0;">
+  <div class="container">
+    <div class="map-wrap">
+      <div class="map-overlay">
+        <div class="mo-en">XIN BO LE · HUARUI BUILDING CAMPUS</div>
+        <h3 class="serif">福州市闽侯县大学城 · <%= settings.campus_name %></h3>
+        <p><%= settings.address_tip %> · 千平米一体化教学空间</p>
+        <a class="btn primary" href="tel:<%= settings.phone %>">电话预约校区参观</a>
+      </div>
+      <img src="/images/env/campus-map.jpg" alt="校区位置示意" class="map-bg">
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer', { ctaTitle: '来 一 次 校 园 走 访', ctaSub: '提前预约，享专属老师陪同导览 + 一对一专业测评' }) %>
+</body>
+</html>

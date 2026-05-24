@@ -1,0 +1,46 @@
+<%- include('_head', { title: '新闻文章', page: 'articles', user }) %>
+
+<div class="ad-card">
+  <div class="ad-card-h">
+    <h3>文章列表</h3>
+    <a class="btn-primary" href="/admin/articles/new">＋ 发布新文章</a>
+  </div>
+  <table class="ad-table">
+    <thead><tr><th width="60">封面</th><th>标题</th><th width="100">状态</th><th width="150">发布时间</th><th width="160">操作</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="5" style="text-align:center;color:#999;padding:30px">加载中…</td></tr></tbody>
+  </table>
+</div>
+
+<script>
+function fmtDate(ts){ const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+async function load(){
+  const r = await fetch('/api/articles');
+  if (r.status === 401) return location.href = '/admin/login';
+  const list = await r.json();
+  const tbody = document.getElementById('rows');
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;padding:30px">暂无文章，点击右上角发布</td></tr>'; return; }
+  tbody.innerHTML = list.map(a => `
+    <tr>
+      <td>${a.cover ? `<img class="thumb" src="${a.cover}">` : '<span class="thumb empty">无</span>'}</td>
+      <td><div class="ttl">${escapeHtml(a.title)}</div><div class="sub">${escapeHtml(a.summary||'').slice(0,60)}</div></td>
+      <td><span class="tag ${a.published?'on':'off'}">${a.published?'已发布':'草稿'}</span></td>
+      <td>${fmtDate(a.published_at)}</td>
+      <td>
+        <a class="btn-line sm" href="/admin/articles/${a.id}/edit">编辑</a>
+        <a class="btn-line sm" href="/news/${a.slug}" target="_blank">预览</a>
+        <button class="btn-line sm danger" onclick="del(${a.id}, '${escapeAttr(a.title)}')">删除</button>
+      </td>
+    </tr>
+  `).join('');
+}
+function escapeHtml(s){ return String(s||'').replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function escapeAttr(s){ return String(s||'').replace(/['\\]/g,'\\$&'); }
+async function del(id, title){
+  if (!confirm(`确认删除「${title}」？此操作不可恢复`)) return;
+  const r = await fetch('/api/articles/'+id, { method:'DELETE' });
+  if (r.ok) load(); else alert('删除失败');
+}
+load();
+</script>
+
+<%- include('_foot') %>

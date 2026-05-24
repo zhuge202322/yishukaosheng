@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= title %> · 新伯乐后台</title>
+<link rel="icon" type="image/png" href="/images/logo.png">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div class="ad-layout">
+  <aside class="ad-side">
+    <div class="ad-brand">
+      <img src="/images/logo.png" alt="">
+      <div><div class="cn">新伯乐 · 后台</div><div class="en">ADMIN PANEL</div></div>
+    </div>
+    <nav class="ad-nav">
+      <a href="/admin/dashboard"<%= page==='dashboard' ? ' class="on"' : '' %>><span class="ic">▦</span>仪表盘</a>
+      <a href="/admin/articles"<%= page==='articles' ? ' class="on"' : '' %>><span class="ic">▤</span>新闻文章</a>
+      <a href="/admin/settings"<%= page==='settings' ? ' class="on"' : '' %>><span class="ic">⚙</span>联系方式</a>
+      <a href="/admin/password"<%= page==='password' ? ' class="on"' : '' %>><span class="ic">⚷</span>修改密码</a>
+    </nav>
+    <div class="ad-foot">
+      <a href="/index.html" target="_blank">⇱ 查看网站</a>
+      <button id="logoutBtn" type="button">退出登录</button>
+    </div>
+  </aside>
+  <main class="ad-main">
+    <header class="ad-top">
+      <h1><%= title %></h1>
+      <div class="ad-user">👤 <%= user %></div>
+    </header>
+    <div class="ad-body">

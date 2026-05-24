@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# runtime data
+server/data/
+server/uploads/
+server/.env
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# build artifacts
+dist/
+build/
+
+# raw source materials (originals provided by client, not part of the app)
+图片/
+学生合照/
+新伯乐2026成绩/
+*.docx
+*.zip

@@ -1,0 +1,11 @@
+    </div>
+  </main>
+</div>
+<script>
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/logout', { method: 'POST' });
+  location.href = '/admin/login';
+});
+</script>
+</body>
+</html>
